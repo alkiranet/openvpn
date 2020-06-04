@@ -28,6 +28,14 @@ PKG_DIR="$(readlink -f $OBJ_DIR)/dist_openvpn"
 PACKAGE="alkira-openvpn-${VERSION}.tar.gz"
 
 #
+# @brief setup additional required packages to build
+#
+function do_setup()
+{
+    sudo apt-get install libssl-dev liblzo2-dev libpam0g-dev -y
+}
+
+#
 # @brief Build openvpn
 #
 function do_build()
@@ -180,6 +188,10 @@ case $1 in
         ;;
     archive)
         archive $2
+        exit 0
+        ;;
+    setup)
+        do_setup
         exit 0
         ;;
     superclean)
