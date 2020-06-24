@@ -30,7 +30,7 @@
 /* For consistency in log messages */
 #define PLUGIN_NAME "alk-plugin"
 #define OPENVPN_PLUGIN_VERSION_MIN 3
-#define OPENVPN_PLUGINv3_STRUCTVER 3
+//#define OPENVPN_PLUGINv3_STRUCTVER 3
 #define SCRIPT_NAME_IDX 0
 
 /* Where we store our own settings/state */
@@ -45,7 +45,7 @@ static int deferred_handler(struct plugin_context *context,
                             const char *envp[])
 {
     plugin_log_t log = context->plugin_log;
-    pid_t pid;
+    int pid;
 
     log(PLOG_DEBUG, PLUGIN_NAME,
         "Deferred handler using script_path=%s",
@@ -73,7 +73,7 @@ static int deferred_handler(struct plugin_context *context,
 
     if (pid > 0)
     {
-        pid_t wait_rc;
+        int wait_rc;
         int wstatus;
 
         log(PLOG_DEBUG, PLUGIN_NAME, "child pid is %d", pid);
