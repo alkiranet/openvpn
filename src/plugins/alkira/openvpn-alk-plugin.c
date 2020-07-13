@@ -24,7 +24,6 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <sys/stat.h>
-#include "bitstring.h"
 
 /********** Constants */
 /* For consistency in log messages */
@@ -42,6 +41,7 @@ struct plugin_context
 
 /* Handle an authentication request */
 static int deferred_handler(struct plugin_context *context,
+                            const char *argv[],
                             const char *envp[])
 {
     plugin_log_t log = context->plugin_log;
@@ -138,72 +138,72 @@ static int deferred_handler(struct plugin_context *context,
     close(STDERR_FILENO);
 
     int execve_rc = execve(context->argv[0],
-                           (char *const *)context->argv,
+                           (char *const *)argv,
                            (char *const *)envp);
     if (execve_rc == -1)
     {
         switch (errno)
         {
         case E2BIG:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: E2BIG");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: E2BIG");
+            break;
         case EACCES:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: EACCES");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: EACCES");
+            break;
         case EAGAIN:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: EAGAIN");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: EAGAIN");
+            break;
         case EFAULT:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: EFAULT");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: EFAULT");
+            break;
         case EINTR:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: EINTR");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: EINTR");
+            break;
         case EINVAL:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: EINVAL");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: EINVAL");
+            break;
         case ELOOP:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: ELOOP");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: ELOOP");
+            break;
         case ENAMETOOLONG:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: ENAMETOOLONG");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: ENAMETOOLONG");
+            break;
         case ENOENT:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: ENOENT");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: ENOENT");
+            break;
         case ENOEXEC:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: ENOEXEC");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: ENOEXEC");
+            break;
         case ENOLINK:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: ENOLINK");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: ENOLINK");
+            break;
         case ENOMEM:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: ENOMEM");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: ENOMEM");
+            break;
         case ENOTDIR:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: ENOTDIR");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: ENOTDIR");
+            break;
         case ETXTBSY:
-                log(PLOG_DEBUG, PLUGIN_NAME,
-                    "Error trying to exec: ETXTBSY");
-                break;
+            log(PLOG_DEBUG, PLUGIN_NAME,
+                "Error trying to exec: ETXTBSY");
+            break;
         default:
-                log(PLOG_ERR, PLUGIN_NAME,
-                    "Error trying to exec: unknown, errno: %d",
-                    errno);
+            log(PLOG_ERR, PLUGIN_NAME,
+                "Error trying to exec: unknown, errno: %d",
+                errno);
         }
     }
     exit(EXIT_FAILURE);
@@ -233,7 +233,7 @@ OPENVPN_EXPORT int openvpn_plugin_open_v3(const int struct_version,
                                           struct openvpn_plugin_args_open_return *retptr)
 {
     plugin_log_t log = arguments->callbacks->plugin_log;
-    log(PLOG_DEBUG, PLUGIN_NAME, "FUNC: openvpn_plugin_open_v3 with struct_version %d", struct_version);
+    log(PLOG_DEBUG, PLUGIN_NAME, "openvpn_plugin_open_v3 with struct_version %d", struct_version);
 
     struct plugin_context *context = NULL;
 
@@ -326,7 +326,7 @@ OPENVPN_EXPORT int openvpn_plugin_func_v3(const int struct_version,
     {
         log(PLOG_DEBUG, PLUGIN_NAME,
             "Handling auth with deferred script");
-        return deferred_handler(context, arguments->envp);
+        return deferred_handler(context, arguments->argv, arguments->envp);
     }
     else if (arguments->type == OPENVPN_PLUGIN_CLIENT_CONNECT_V2)
     {
@@ -338,9 +338,10 @@ OPENVPN_EXPORT int openvpn_plugin_func_v3(const int struct_version,
     {
         log(PLOG_DEBUG, PLUGIN_NAME,
             "Handling learn address with deferred script");
-        return deferred_handler(context, arguments->envp);
+        return deferred_handler(context, arguments->argv, arguments->envp);
     }
-    else return OPENVPN_PLUGIN_FUNC_SUCCESS;
+    else
+        return OPENVPN_PLUGIN_FUNC_SUCCESS;
 }
 
 OPENVPN_EXPORT void openvpn_plugin_close_v1(openvpn_plugin_handle_t handle)
