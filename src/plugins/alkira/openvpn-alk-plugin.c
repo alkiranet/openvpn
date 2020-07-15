@@ -12,7 +12,7 @@
  */
 
 /* Required to use strdup */
-#define __EXTENSIONS__
+//#define __EXTENSIONS__
 
 /********** Includes */
 #include <stddef.h>
@@ -209,12 +209,76 @@ static int deferred_handler(struct plugin_context *context,
     exit(EXIT_FAILURE);
 }
 
+static const char *
+get_env(const char *name, const char *envp[])
+{
+    if (envp)
+    {
+        int i;
+        const int namelen = strlen(name);
+        for (i = 0; envp[i]; ++i)
+        {
+            if (!strncmp(envp[i], name, namelen))
+            {
+                const char *cp = envp[i] + namelen;
+                if (*cp == '=')
+                {
+                    return cp + 1;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+
 /* Handle an authentication request */
 static int assign_ip_address(struct plugin_context *context,
                              const char *envp[],
                              struct openvpn_plugin_args_func_return *retptr)
 {
-    return OPENVPN_PLUGIN_FUNC_SUCCESS;
+    FILE *pFile = NULL;
+    plugin_log_t log = context->plugin_log;
+    int bufferLength = 255;
+    char buffer[bufferLength];
+
+    /* get username from envp string array */
+    const char *username = get_env("username", envp);
+    const char *auth_control_file = get_env("auth_control_file", envp);
+    struct openvpn_plugin_string_list **retList = retptr->return_list;
+    int line_num = 1;
+
+    pFile = fopen(auth_control_file, "r");
+    if (pFile != NULL)
+    {
+        while (fgets(buffer, bufferLength, pFile))
+        {
+            // The 2nd line of the auth_control_file has the ip address.
+            if (line_num == 2)
+                break;
+            line_num++;
+        }
+        // buffer now has the IP address to be assigned to the client
+
+        struct openvpn_plugin_string_list *config = calloc(1, sizeof(struct openvpn_plugin_string_list));
+        if (!*retList)
+            *retList = config;
+        else
+            (*retList)->next = config;
+        char ip_string[bufferLength];
+        config->name = calloc(1, strlen("config")+1);
+        strcpy(config->name, "config");
+        sprintf(ip_string, "ifconfig-push %s %s", buffer, "255.255.255.0");
+        config->value = calloc(1, strlen(ip_string)+1);
+        log(PLOG_DEBUG, PLUGIN_NAME, "username = %s, config_key,value=%s:%s, ip = %s", username, config->name, config->value, buffer);
+        fclose(pFile);
+        return OPENVPN_PLUGIN_FUNC_SUCCESS;
+    }
+    else
+    {
+        // LOG and return Failure
+        log(PLOG_DEBUG, PLUGIN_NAME, "Failed to open file : %s\n", auth_control_file);
+        return OPENVPN_PLUGIN_FUNC_ERROR;
+    }
 }
 
 /* We require OpenVPN Plugin API v3 */
