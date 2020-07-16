@@ -29,7 +29,6 @@
 /* For consistency in log messages */
 #define PLUGIN_NAME "alk-plugin"
 #define OPENVPN_PLUGIN_VERSION_MIN 3
-//#define OPENVPN_PLUGINv3_STRUCTVER 3
 #define SCRIPT_NAME_IDX 0
 
 /* Where we store our own settings/state */
@@ -297,23 +296,23 @@ OPENVPN_EXPORT int openvpn_plugin_open_v3(const int struct_version,
                                           struct openvpn_plugin_args_open_return *retptr)
 {
     plugin_log_t log = arguments->callbacks->plugin_log;
-    log(PLOG_DEBUG, PLUGIN_NAME, "openvpn_plugin_open_v3 with struct_version %d", struct_version);
 
     struct plugin_context *context = NULL;
 
     /* Safeguard on openvpn versions */
     if (struct_version < OPENVPN_PLUGINv3_STRUCTVER)
     {
-        log(PLOG_ERR, PLUGIN_NAME,
-            "ERROR: struct version was older than required");
+        log(PLOG_ERR, PLUGIN_NAME, "openvpn_plugin_open_v3 with struct_version %d", struct_version);
+        log(PLOG_ERR, PLUGIN_NAME, "ERROR: struct version newer than required %d", OPENVPN_PLUGINv3_STRUCTVER);
         return OPENVPN_PLUGIN_FUNC_ERROR;
     }
 
     /* Tell OpenVPN we want to handle these calls */
-    retptr->type_mask = OPENVPN_PLUGIN_MASK(
-        OPENVPN_PLUGIN_AUTH_USER_PASS_VERIFY |
-        OPENVPN_PLUGIN_CLIENT_CONNECT_V2 |
-        OPENVPN_PLUGIN_LEARN_ADDRESS);
+    retptr->type_mask =
+        OPENVPN_PLUGIN_MASK(OPENVPN_PLUGIN_AUTH_USER_PASS_VERIFY)
+        |OPENVPN_PLUGIN_MASK(OPENVPN_PLUGIN_CLIENT_CONNECT_V2)
+        |OPENVPN_PLUGIN_MASK(OPENVPN_PLUGIN_LEARN_ADDRESS);
+
 
     /*
      * Determine the size of the arguments provided so we can allocate and

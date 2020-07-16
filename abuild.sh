@@ -77,8 +77,8 @@ function do_build()
 
     # Grab the config files
     mkdir -p $PKG_DIR/lib/systemd/system/
-    cp ../distro/systemd/openvpn-client@.service.in $PKG_DIR/lib/systemd/system
-    cp ../distro/systemd/openvpn-server@.service.in $PKG_DIR/lib/systemd/system
+    cp ../distro/systemd/openvpn-client@.service.in $PKG_DIR/lib/systemd/system/openvpn-client@.service
+    cp ../distro/systemd/openvpn-server@.service.in $PKG_DIR/lib/systemd/system/openvpn-server@.service
 
     # Let's create the dist package
     echo "4.Packaging..."
