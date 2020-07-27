@@ -57,7 +57,7 @@ function do_build()
     #
     echo "2.Configuring..."
     cd $OBJ_DIR
-    ../configure
+    ../configure --enable-systemd 
 
     #
     # Build and stage all binaries
