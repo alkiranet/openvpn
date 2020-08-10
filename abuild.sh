@@ -57,7 +57,7 @@ function do_build()
     #
     echo "2.Configuring..."
     cd $OBJ_DIR
-    ../configure --enable-systemd 
+    ../configure --enable-systemd CFLAGS="-g -O0"
 
     #
     # Build and stage all binaries

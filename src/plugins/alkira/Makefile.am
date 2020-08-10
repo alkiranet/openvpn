@@ -6,7 +6,7 @@
 MAINTAINERCLEANFILES = \
 	$(srcdir)/Makefile.in
 
-AM_CFLAGS = \
+AM_CFLAGS = -g \
 	-I$(top_srcdir)/include \
 	$(PLUGIN_ALKIRA_CFLAGS) \
 	$(OPTIONAL_CRYPTO_CFLAGS)

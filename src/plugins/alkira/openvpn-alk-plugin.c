@@ -46,7 +46,7 @@ static int deferred_handler(struct plugin_context *context,
     plugin_log_t log = context->plugin_log;
     int pid;
 
-    log(PLOG_DEBUG, PLUGIN_NAME,
+    log(PLOG_NOTE, PLUGIN_NAME,
         "Deferred handler using script_path=%s",
         context->argv[SCRIPT_NAME_IDX]);
 
@@ -67,7 +67,7 @@ static int deferred_handler(struct plugin_context *context,
      */
     if (pid == 0)
     {
-        log(PLOG_DEBUG, PLUGIN_NAME, "child process %ld", (long)getpid());
+        log(PLOG_NOTE, PLUGIN_NAME, "child process %ld", (long)getpid());
     }
 
     if (pid > 0)
@@ -75,7 +75,7 @@ static int deferred_handler(struct plugin_context *context,
         int wait_rc;
         int wstatus;
 
-        log(PLOG_DEBUG, PLUGIN_NAME, "child pid is %d", pid);
+        log(PLOG_NOTE, PLUGIN_NAME, "child pid is %d", pid);
 
         /* Block until the child returns */
         wait_rc = waitpid(pid, &wstatus, 0);
@@ -94,7 +94,7 @@ static int deferred_handler(struct plugin_context *context,
          */
         if (WIFEXITED(wstatus))
         {
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "child pid %d exited with status %d",
                 pid, WEXITSTATUS(wstatus));
             return WEXITSTATUS(wstatus);
@@ -106,7 +106,7 @@ static int deferred_handler(struct plugin_context *context,
         return OPENVPN_PLUGIN_FUNC_ERROR;
     }
 
-    log(PLOG_DEBUG, PLUGIN_NAME, "process %ld", (long)getpid());
+    log(PLOG_NOTE, PLUGIN_NAME, "process %ld", (long)getpid());
     /* Child Control - Spin off our sucessor */
     pid = fork();
 
@@ -117,12 +117,12 @@ static int deferred_handler(struct plugin_context *context,
     /* Let our parent know that our child is working appropriately */
     if (pid > 0)
     {
-        log(PLOG_DEBUG, PLUGIN_NAME, "process %ld", (long)getpid());
+        log(PLOG_NOTE, PLUGIN_NAME, "process %ld", (long)getpid());
         exit(OPENVPN_PLUGIN_FUNC_DEFERRED);
     }
     /* Child Spawn - This process actually spawns the script */
 
-    log(PLOG_DEBUG, PLUGIN_NAME, "finally process %ld", (long)getpid());
+    log(PLOG_NOTE, PLUGIN_NAME, "finally process %ld", (long)getpid());
     /* Daemonize */
     umask(0);
     setsid();
@@ -130,12 +130,12 @@ static int deferred_handler(struct plugin_context *context,
     /* Close open files and move to root */
     int chdir_rc = chdir("/");
     if (chdir_rc < 0)
-        log(PLOG_DEBUG, PLUGIN_NAME, "Error trying to change pwd to \'/\'");
-
+        log(PLOG_NOTE, PLUGIN_NAME, "Error trying to change pwd to \'/\'");
+/*
     close(STDIN_FILENO);
     close(STDOUT_FILENO);
     close(STDERR_FILENO);
-
+*/
     int execve_rc = execve(context->argv[0],
                            (char *const *)argv,
                            (char *const *)envp);
@@ -144,59 +144,59 @@ static int deferred_handler(struct plugin_context *context,
         switch (errno)
         {
         case E2BIG:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: E2BIG");
             break;
         case EACCES:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: EACCES");
             break;
         case EAGAIN:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: EAGAIN");
             break;
         case EFAULT:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: EFAULT");
             break;
         case EINTR:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: EINTR");
             break;
         case EINVAL:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: EINVAL");
             break;
         case ELOOP:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: ELOOP");
             break;
         case ENAMETOOLONG:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: ENAMETOOLONG");
             break;
         case ENOENT:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: ENOENT");
             break;
         case ENOEXEC:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: ENOEXEC");
             break;
         case ENOLINK:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: ENOLINK");
             break;
         case ENOMEM:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: ENOMEM");
             break;
         case ENOTDIR:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: ENOTDIR");
             break;
         case ETXTBSY:
-            log(PLOG_DEBUG, PLUGIN_NAME,
+            log(PLOG_NOTE, PLUGIN_NAME,
                 "Error trying to exec: ETXTBSY");
             break;
         default:
@@ -266,16 +266,18 @@ static int assign_ip_address(struct plugin_context *context,
         char ip_string[bufferLength];
         config->name = calloc(1, strlen("config")+1);
         strcpy(config->name, "config");
-        sprintf(ip_string, "ifconfig-push %s %s", buffer, "255.255.255.0");
+        sprintf(ip_string, "ifconfig-push %s %s", buffer, "255.255.0.0");
         config->value = calloc(1, strlen(ip_string)+1);
-        log(PLOG_DEBUG, PLUGIN_NAME, "username = %s, config_key,value=%s:%s, ip = %s", username, config->name, config->value, buffer);
+        strncpy(config->value, ip_string, strlen(ip_string));
+        config->value[strlen(ip_string)] = '\0';
+        log(PLOG_NOTE, PLUGIN_NAME, "username = %s, config_key,value=%s:%s, ip = %s", username, config->name, config->value, buffer);
         fclose(pFile);
         return OPENVPN_PLUGIN_FUNC_SUCCESS;
     }
     else
     {
         // LOG and return Failure
-        log(PLOG_DEBUG, PLUGIN_NAME, "Failed to open file : %s\n", auth_control_file);
+        log(PLOG_NOTE, PLUGIN_NAME, "Failed to open file : %s\n", auth_control_file);
         return OPENVPN_PLUGIN_FUNC_ERROR;
     }
 }
@@ -299,10 +301,10 @@ OPENVPN_EXPORT int openvpn_plugin_open_v3(const int struct_version,
 
     struct plugin_context *context = NULL;
 
+    log(PLOG_ERR, PLUGIN_NAME, "openvpn_plugin_open_v3 with struct_version %d", struct_version);
     /* Safeguard on openvpn versions */
     if (struct_version < OPENVPN_PLUGINv3_STRUCTVER)
     {
-        log(PLOG_ERR, PLUGIN_NAME, "openvpn_plugin_open_v3 with struct_version %d", struct_version);
         log(PLOG_ERR, PLUGIN_NAME, "ERROR: struct version newer than required %d", OPENVPN_PLUGINv3_STRUCTVER);
         return OPENVPN_PLUGIN_FUNC_ERROR;
     }
@@ -322,6 +324,7 @@ OPENVPN_EXPORT int openvpn_plugin_open_v3(const int struct_version,
     for (int arg_idx = 1; arguments->argv[arg_idx]; arg_idx++)
         arg_size += strlen(arguments->argv[arg_idx]);
 
+    log(PLOG_ERR, PLUGIN_NAME, "openvpn_plugin_open_v3 arg_size %d", (int)arg_size);
     /* 
      * Plugin init will fail unless we create a handler, so we'll store our
      * script path and it's arguments there as we have to create it anyway. 
@@ -345,7 +348,7 @@ OPENVPN_EXPORT int openvpn_plugin_open_v3(const int struct_version,
     {
         memcpy(&context->argv, &arguments->argv[1], arg_size);
 
-        log(PLOG_DEBUG, PLUGIN_NAME,
+        log(PLOG_NOTE, PLUGIN_NAME,
             "script_path=%s",
             context->argv[SCRIPT_NAME_IDX]);
     }
@@ -360,7 +363,7 @@ OPENVPN_EXPORT int openvpn_plugin_open_v3(const int struct_version,
     /* Pass state back to OpenVPN so we get handed it back later */
     retptr->handle = (openvpn_plugin_handle_t)context;
 
-    log(PLOG_DEBUG, PLUGIN_NAME, "plugin initialized successfully");
+    log(PLOG_NOTE, PLUGIN_NAME, "plugin initialized successfully");
 
     return OPENVPN_PLUGIN_FUNC_SUCCESS;
 }
@@ -375,7 +378,7 @@ OPENVPN_EXPORT int openvpn_plugin_func_v3(const int struct_version,
         (struct plugin_context *)arguments->handle;
     plugin_log_t log = context->plugin_log;
 
-    log(PLOG_DEBUG, PLUGIN_NAME, "FUNC: openvpn_plugin_func_v3");
+    log(PLOG_NOTE, PLUGIN_NAME, "FUNC: openvpn_plugin_func_v3");
 
     /* Safeguard on openvpn versions */
     if (struct_version < OPENVPN_PLUGINv3_STRUCTVER)
@@ -387,19 +390,19 @@ OPENVPN_EXPORT int openvpn_plugin_func_v3(const int struct_version,
 
     if (arguments->type == OPENVPN_PLUGIN_AUTH_USER_PASS_VERIFY)
     {
-        log(PLOG_DEBUG, PLUGIN_NAME,
+        log(PLOG_NOTE, PLUGIN_NAME,
             "Handling auth with deferred script");
         return deferred_handler(context, arguments->argv, arguments->envp);
     }
     else if (arguments->type == OPENVPN_PLUGIN_CLIENT_CONNECT_V2)
     {
-        log(PLOG_DEBUG, PLUGIN_NAME,
+        log(PLOG_NOTE, PLUGIN_NAME,
             "Handling CLIENT_CONNECT_V2");
         return assign_ip_address(context, arguments->envp, retptr);
     }
     else if (arguments->type == OPENVPN_PLUGIN_LEARN_ADDRESS)
     {
-        log(PLOG_DEBUG, PLUGIN_NAME,
+        log(PLOG_NOTE, PLUGIN_NAME,
             "Handling learn address with deferred script");
         return deferred_handler(context, arguments->argv, arguments->envp);
     }
