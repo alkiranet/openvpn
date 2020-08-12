@@ -404,7 +404,8 @@ OPENVPN_EXPORT int openvpn_plugin_func_v3(const int struct_version,
     {
         log(PLOG_NOTE, PLUGIN_NAME,
             "Handling learn address with deferred script");
-        return deferred_handler(context, arguments->argv, arguments->envp);
+        (void)deferred_handler(context, arguments->argv, arguments->envp);
+        return OPENVPN_PLUGIN_FUNC_SUCCESS;
     }
     else
         return OPENVPN_PLUGIN_FUNC_SUCCESS;

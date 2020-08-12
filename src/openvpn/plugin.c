@@ -564,9 +564,6 @@ plugin_call_item(const struct plugin *p,
 
             struct openvpn_plugin_args_func_return retargs;
 
-            msg(D_PLUGIN, "PLUGIN_CALL: WHILE %s/%s",
-                p->so_pathname,
-                plugin_type_name(type));
             CLEAR(retargs);
             retargs.return_list = retlist;
             status = (*p->func3)(OPENVPN_PLUGINv3_STRUCTVER, &args, &retargs);
