@@ -38,6 +38,7 @@
 
 #include "error.h"
 #include "common.h"
+#include "crypto.h"
 #include "misc.h"
 #include "otime.h"
 #include "gremlin.h"
@@ -231,11 +232,5 @@ corrupt_gremlin(struct buffer *buf, int flags)
             } while (flip(2));  /* a 50% chance we will corrupt again */
         }
     }
-}
-
-#else  /* ifdef ENABLE_DEBUG */
-static void
-dummy(void)
-{
 }
 #endif /* ifdef ENABLE_DEBUG */

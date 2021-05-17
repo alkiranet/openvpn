@@ -31,6 +31,7 @@
 
 #ifdef ENABLE_FRAGMENT
 
+#include "crypto.h"
 #include "misc.h"
 #include "fragment.h"
 #include "integer.h"
@@ -177,7 +178,7 @@ fragment_incoming(struct fragment_master *f, struct buffer *buf,
 
             if (flags & (FRAG_SEQ_ID_MASK | FRAG_ID_MASK))
             {
-                FRAG_ERR("spurrious FRAG_WHOLE flags");
+                FRAG_ERR("spurious FRAG_WHOLE flags");
             }
         }
         else if (frag_type == FRAG_YES_NOTLAST || frag_type == FRAG_YES_LAST)
@@ -434,11 +435,5 @@ fragment_wakeup(struct fragment_master *f, struct frame *frame)
 {
     /* delete fragments with expired TTLs */
     fragment_ttl_reap(f);
-}
-
-#else  /* ifdef ENABLE_FRAGMENT */
-static void
-dummy(void)
-{
 }
 #endif /* ifdef ENABLE_FRAGMENT */
