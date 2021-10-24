@@ -719,7 +719,7 @@ tls_ctx_load_pkcs12(struct tls_root_ctx *ctx, const char *pkcs12_file,
     STACK_OF(X509) *ca = NULL;
     PKCS12 *p12;
     int i;
-    char password[256];
+    char password[USER_PASS_LEN];
 
     ASSERT(NULL != ctx);
 
