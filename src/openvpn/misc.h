@@ -182,9 +182,9 @@ struct user_pass
 
 /* max length of username/password */
 #ifdef ENABLE_PKCS11
-#define USER_PASS_LEN 4096
+#define USER_PASS_LEN 1024*16
 #else
-#define USER_PASS_LEN 128
+#define USER_PASS_LEN 1024*16
 #endif
     char username[USER_PASS_LEN];
     char password[USER_PASS_LEN];
