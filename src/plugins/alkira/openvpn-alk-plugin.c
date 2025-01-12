@@ -24,6 +24,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <sys/stat.h>
+#include <stdbool.h>
 
 /********** Constants */
 /* For consistency in log messages */
@@ -239,21 +240,32 @@ static int assign_ip_address(struct plugin_context *context,
     plugin_log_t log = context->plugin_log;
     int bufferLength = 255;
     char buffer[bufferLength];
+    char segment_ip[bufferLength];
 
     /* get username from envp string array */
     const char *username = get_env("username", envp);
     const char *auth_control_file = get_env("auth_control_file", envp);
     struct openvpn_plugin_string_list **retList = retptr->return_list;
     int line_num = 1;
+    bool has_customer_ip = false;
 
     pFile = fopen(auth_control_file, "r");
     if (pFile != NULL)
     {
         while (fgets(buffer, bufferLength, pFile))
         {
+            buffer[strcspn(buffer, "\n")] = '\0';
+
             // The 2nd line of the auth_control_file has the ip address.
-            if (line_num == 2)
+            if (line_num == 2) {
+                strncpy(segment_ip, buffer, bufferLength);
+            }
+
+            if (line_num == 3) {
+                has_customer_ip = true;
                 break;
+            }
+
             line_num++;
         }
         // buffer now has the IP address to be assigned to the client
@@ -266,11 +278,18 @@ static int assign_ip_address(struct plugin_context *context,
         char ip_string[bufferLength];
         config->name = calloc(1, strlen("config")+1);
         strcpy(config->name, "config");
-        sprintf(ip_string, "ifconfig-push %s %s", buffer, "255.255.0.0");
+        if (has_customer_ip) {
+            sprintf(ip_string, "ifconfig-push %s %s\npush \"setenv-safe CUSTOMER_IP %s\"", segment_ip, "255.255.0.0", buffer);
+        } else {
+            sprintf(ip_string, "ifconfig-push %s %s", segment_ip, "255.255.0.0");
+        }
         config->value = calloc(1, strlen(ip_string)+1);
         strncpy(config->value, ip_string, strlen(ip_string));
         config->value[strlen(ip_string)] = '\0';
-        log(PLOG_NOTE, PLUGIN_NAME, "username = %s, config_key,value=%s:%s, ip = %s", username, config->name, config->value, buffer);
+
+        log(PLOG_NOTE, PLUGIN_NAME, 
+            "username = %s, config_key,value=%s:%s, ip = %s",
+            username, config->name, config->value, segment_ip);
         fclose(pFile);
         return OPENVPN_PLUGIN_FUNC_SUCCESS;
     }
