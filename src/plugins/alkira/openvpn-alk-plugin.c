@@ -279,7 +279,8 @@ static int assign_ip_address(struct plugin_context *context,
         config->name = calloc(1, strlen("config")+1);
         strcpy(config->name, "config");
         if (has_customer_ip) {
-            sprintf(ip_string, "ifconfig-push %s %s\npush \"setenv-safe CUSTOMER_IP %s\"", segment_ip, "255.255.0.0", buffer);
+            // sprintf(ip_string, "ifconfig-push %s %s\npush \"setenv-safe CUSTOMER_IP %s\"", segment_ip, "255.255.0.0", buffer);
+            sprintf(ip_string, "ifconfig-push %s %s\npush \"client-ip %s\"", segment_ip, "255.255.0.0", buffer);
         } else {
             sprintf(ip_string, "ifconfig-push %s %s", segment_ip, "255.255.0.0");
         }
