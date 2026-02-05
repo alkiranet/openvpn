@@ -1565,6 +1565,7 @@ AC_CONFIG_FILES([
 	src/plugins/Makefile
 	src/plugins/auth-pam/Makefile
 	src/plugins/down-root/Makefile
+	src/plugins/alkira/Makefile
 	src/tapctl/Makefile
 	tests/Makefile
         tests/unit_tests/Makefile
