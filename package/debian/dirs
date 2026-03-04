@@ -1,0 +1,3 @@
+/etc/openvpn/server
+/opt/alkira/openvpn/certs
+/var/log/openvpn

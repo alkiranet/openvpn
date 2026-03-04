@@ -1,0 +1,23 @@
+Source: openvpn
+Section: net
+Priority: optional
+Maintainer: Alkira Engineers <eng@alkira.com>
+Uploaders: Alkira Engineers <eng@alkira.com>
+Standards-Version: 4.5.0
+Build-Depends: bison,
+               bzip2,
+               debhelper-compat (= 12),
+               dpkg-dev (>= 1.16.2),
+               libssl-dev (>= 0.9.8),
+               libtool,
+               libxml2-dev,
+               pkg-config,
+               po-debconf,
+               systemd [linux-any],
+               tzdata
+Homepage: http://www.alkira.com
+
+Package: openvpn
+Architecture: any
+Depends: openssl [linux-any]
+Description: OpenVPN

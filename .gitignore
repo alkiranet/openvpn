@@ -71,3 +71,23 @@ test-driver
 compile
 stamp-h2
 obj-x86_64
+
+# Package Dirs
+deb/
+.debhelper
+package/debian/openvpn/
+package/debian/openvpn.debhelper.log
+package/debian/openvpn.postrm.debhelper
+package/debian/openvpn.substvars
+package/debian/debhelper-build-stamp
+package/debian/files
+package/debian/*.service
+package/usr
+package/etc
+package/lib
+
+# Debian Packages
+*.deb
+*.buildinfo
+*.changes
+package/debian/changelog

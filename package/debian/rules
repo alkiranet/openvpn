@@ -1,0 +1,16 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@ -Bbuild
+
+override_dh_auto_install:
+
+override_dh_usrlocal:
+
+override_dh_installlogcheck:
+	dh_installlogcheck --name openvpn
+
+override_dh_auto_clean:
+	dh_auto_clean
+	# after a make clean, no binaries _should_ be left, but ....
+	-find $(CURDIR) -name "*.o" | xargs --no-run-if-empty rm

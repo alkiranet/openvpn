@@ -1,0 +1,8 @@
+# Alkira OpenVPN
+
+The folder contains files to build Debian package for Alkira
+OpenVPN. It's based on `git-buildpackage`. To build package, it
+could be triggered by `../abuild.sh` script.
+
+There is *NOT* the official Debian package scripts from upstream
+Strongswan repo.
