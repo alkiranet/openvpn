@@ -914,6 +914,7 @@ if test "${enable_crypto}" = "yes" -a "${with_crypto_library}" = "openssl"; then
 			X509_OBJECT_free \
 			X509_OBJECT_get_type \
 			EVP_PKEY_id \
+			EVP_PKEY_get_id \
 			EVP_PKEY_get0_RSA \
 			EVP_PKEY_get0_DSA \
 			EVP_PKEY_get0_EC_KEY \
@@ -1156,7 +1157,10 @@ AM_CONDITIONAL([ENABLE_SYSTEMD], [test "${enable_systemd}" = "yes"])
 if test "$enable_systemd" = "yes" ; then
     PKG_CHECK_MODULES([libsystemd], [systemd libsystemd],
                       [],
-                      [PKG_CHECK_MODULES([libsystemd], [libsystemd-daemon])]
+                      [PKG_CHECK_MODULES([libsystemd], [libsystemd-daemon],
+                                         [],
+                                         [PKG_CHECK_MODULES([libsystemd], [libsystemd])]
+                                        )]
                       )
 
     PKG_CHECK_EXISTS( [libsystemd > 216],
