@@ -48,7 +48,7 @@ DEB_BUCKET_S3_URL="https://s3.us-east-1.amazonaws.com/downloads.alkira2.net/pack
 #
 function do_setup()
 {
-    sudo apt-get install libssl-dev liblzo2-dev libpam0g-dev -y
+    sudo apt-get install libssl-dev liblzo2-dev libpam0g-dev libsystemd-dev -y
 }
 
 #

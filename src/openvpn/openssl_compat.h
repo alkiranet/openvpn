@@ -270,7 +270,7 @@ EVP_PKEY_get0_EC_KEY(EVP_PKEY *pkey)
 }
 #endif
 
-#if !defined(HAVE_EVP_PKEY_ID)
+#if !defined(HAVE_EVP_PKEY_ID) && !defined(HAVE_EVP_PKEY_GET_ID)
 /**
  * Get the PKEY type
  *
